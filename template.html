@@ -246,6 +246,13 @@
   .lightbox[hidden]{ display:none; }
   .lightbox-frame{ position:relative; max-width:min(92vw,900px); max-height:100%; width:100%; }
   .lightbox-frame img{ width:100%; max-height:82vh; object-fit:contain; border-radius:12px; display:block; }
+  /* Photography only: a faint copy of the logo sits over the enlarged picture. The overlay is sized to the picture itself. */
+  .lightbox-stage{ position:relative; }
+  .lightbox-frame.wm .lightbox-stage{ width:fit-content; max-width:100%; margin:0 auto; }
+  .lightbox-frame.wm .lightbox-stage img{ width:auto; max-width:100%; -webkit-user-drag:none; user-select:none; -webkit-user-select:none; }
+  .lightbox-wm{ position:absolute; inset:0; border-radius:12px; user-select:none; -webkit-user-select:none;
+    background:url(images/logo-mark.png) center / min(46%, 340px) no-repeat; filter:invert(1) drop-shadow(0 0 3px rgba(0,0,0,.65)); opacity:.34; }
+  .lightbox-wm[hidden]{ display:none; }
   .lightbox-close{
     position:absolute; top:-46px; right:0; width:38px; height:38px; border-radius:50%; border:1px solid rgba(255,255,255,.5);
     background:rgba(255,255,255,.08); color:var(--paper); font-size:1.2rem; cursor:pointer; display:flex; align-items:center; justify-content:center;
@@ -520,7 +527,7 @@
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Artwork photo viewer">
   <div class="lightbox-frame">
     <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close">✕</button>
-    <img id="lightbox-img" src="" alt="">
+    <div class="lightbox-stage"><img id="lightbox-img" src="" alt="" draggable="false"><div class="lightbox-wm" id="lightbox-wm" aria-hidden="true" hidden></div></div>
     <button type="button" class="art-nav prev" id="lightbox-prev" aria-label="Previous photo">‹</button>
     <button type="button" class="art-nav next" id="lightbox-next" aria-label="Next photo">›</button>
     <p class="lightbox-caption" id="lightbox-caption"></p>
@@ -813,6 +820,12 @@
     var lbImg = document.getElementById('lightbox-img');
     var lbCaption = document.getElementById('lightbox-caption');
     var lbState = { images: [], index: 0, title: '', opener: null };
+    var lbFrame = lightbox.querySelector('.lightbox-frame');
+    var lbWm = document.getElementById('lightbox-wm');
+    function lbMarked(){ return lbFrame.classList.contains('wm'); }
+    // On photography, don't offer "Save image as" / drag-to-desktop on the enlarged picture.
+    lightbox.addEventListener('contextmenu', function(e){ if(lbMarked() && (e.target === lbImg || e.target === lbWm)) e.preventDefault(); });
+    lightbox.addEventListener('dragstart', function(e){ if(lbMarked() && e.target === lbImg) e.preventDefault(); });
 
     function showLightboxImage(){
       lbImg.src = lbState.images[lbState.index];
@@ -824,6 +837,9 @@
     }
     function openLightbox(images, index, title, opener){
       lbState = { images: images, index: index, title: title, opener: opener || null };
+      var marked = !!(opener && opener.dataset.watermark);
+      lbFrame.classList.toggle('wm', marked);
+      lbWm.hidden = !marked;
       showLightboxImage();
       lightbox.hidden = false;
       document.body.style.overflow = 'hidden';

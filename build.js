@@ -47,10 +47,11 @@ function renderPhoto(p) {
     ),
     p.digitalPrice ? optionRow({ artworkId: p.id, title: p.title, option: 'digital', label: 'Digital Download', price: p.digitalPrice }) : '',
   ].join('');
-  return renderCard(p, options);
+  // Photographs are enlarged with a faint logo laid over them (display only; the purchased file is never touched).
+  return renderCard(p, options, { watermark: true });
 }
 
-function renderCard(a, options) {
+function renderCard(a, options, { watermark = false } = {}) {
   const multi = a.images.length > 1;
   // Enlarging shows the whole-canvas version of the cover when one exists; the card thumbnail never changes.
   const full = a.fullImage || '';
@@ -64,7 +65,7 @@ function renderCard(a, options) {
     : '';
   return `
       <article class="art-card reveal" data-category="${esc(a.category || '')}" data-sold="${a.sold ? 'true' : 'false'}">
-        <div class="art-visual"${clickable ? ` data-images='${JSON.stringify(a.images).replace(/'/g, '&#39;')}'${lightbox ? ` data-lightbox-images='${JSON.stringify(lightbox).replace(/'/g, '&#39;')}'` : ''} tabindex="0" role="button" aria-label="${esc(`View ${multi ? 'photos' : 'photo'} of ${a.title}`)}"` : ''}>
+        <div class="art-visual"${watermark ? ' data-watermark="true"' : ''}${clickable ? ` data-images='${JSON.stringify(a.images).replace(/'/g, '&#39;')}'${lightbox ? ` data-lightbox-images='${JSON.stringify(lightbox).replace(/'/g, '&#39;')}'` : ''} tabindex="0" role="button" aria-label="${esc(`View ${multi ? 'photos' : 'photo'} of ${a.title}`)}"` : ''}>
           <img class="art-photo" src="${esc(a.images[0])}" alt="${esc(`Original artwork: ${a.title}`)}" loading="lazy">${a.sold ? '\n          <span class="sold-badge">Sold</span>' : ''}${nav}
         </div>
         <div class="art-body">
