@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { esc, validateContent } = require('./lib/schema');
+const { shipRate } = require('./lib/checkout');
 
 const root = __dirname;
 const dist = path.join(root, 'dist');
@@ -10,7 +11,7 @@ const t = content.text;
 
 const MAX_QTY = 10;
 
-function optionRow({ artworkId, title, option, variant, label, price, sold, qtyId }) {
+function optionRow({ artworkId, title, option, variant, label, price, sold, qtyId, ship = 0 }) {
   if (sold) {
     // Originals are one-of-one — once sold there's nothing left to add to cart for this option.
     return `
@@ -18,7 +19,7 @@ function optionRow({ artworkId, title, option, variant, label, price, sold, qtyI
             <span class="opt-info"><span class="opt-label">${esc(label)}</span><span class="opt-price opt-price-sold">${esc(price)} <span class="sold-note">(Sold)</span></span></span>
           </div>`;
   }
-  const button = `<button type="button" class="opt-buy add-to-cart" data-artwork="${esc(artworkId)}" data-option="${esc(option)}" data-title="${esc(title)}" data-label="${esc(label)}"${variant ? ` data-variant="${esc(variant)}"` : ''}${qtyId ? ` data-qty-id="${esc(qtyId)}"` : ''}>Add to Cart</button>`;
+  const button = `<button type="button" class="opt-buy add-to-cart" data-artwork="${esc(artworkId)}" data-option="${esc(option)}" data-title="${esc(title)}" data-label="${esc(label)}"${ship ? ` data-ship="${ship}"` : ''}${variant ? ` data-variant="${esc(variant)}"` : ''}${qtyId ? ` data-qty-id="${esc(qtyId)}"` : ''}>Add to Cart</button>`;
   const qty = qtyId
     ? `<label class="opt-qty-label" for="${esc(qtyId)}"><span class="sr-only">Quantity</span>
             <select class="opt-qty" id="${esc(qtyId)}">${Array.from({ length: MAX_QTY }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('')}</select></label>`
@@ -32,8 +33,8 @@ function optionRow({ artworkId, title, option, variant, label, price, sold, qtyI
 
 function renderArtwork(a, { digital = true } = {}) {
   const options = [
-    optionRow({ artworkId: a.id, title: a.title, option: 'canvas', label: 'Original Canvas', price: a.canvasPrice, sold: a.sold }),
-    optionRow({ artworkId: a.id, title: a.title, option: 'print', label: 'Print', price: a.printPrice, qtyId: `qty-${a.id}-print` }),
+    optionRow({ artworkId: a.id, title: a.title, option: 'canvas', label: 'Original Canvas', price: a.canvasPrice, sold: a.sold, ship: shipRate(a, 'canvas') }),
+    optionRow({ artworkId: a.id, title: a.title, option: 'print', label: 'Print', price: a.printPrice, qtyId: `qty-${a.id}-print`, ship: shipRate(a, 'print') }),
     digital && a.digitalPrice ? optionRow({ artworkId: a.id, title: a.title, option: 'digital', label: 'Digital Download', price: a.digitalPrice }) : '',
   ].join('');
   return renderCard(a, options);
@@ -43,7 +44,7 @@ function renderArtwork(a, { digital = true } = {}) {
 function renderPhoto(p) {
   const options = [
     ...p.prints.map((pr) =>
-      optionRow({ artworkId: p.id, title: p.title, option: 'print', variant: pr.id, label: `Print — ${pr.size}`, price: pr.price, qtyId: `qty-${p.id}-${pr.id}` })
+      optionRow({ artworkId: p.id, title: p.title, option: 'print', variant: pr.id, label: `Print — ${pr.size}`, price: pr.price, qtyId: `qty-${p.id}-${pr.id}`, ship: shipRate({ ...p, kind: 'photo' }, 'print') })
     ),
     p.digitalPrice ? optionRow({ artworkId: p.id, title: p.title, option: 'digital', label: 'Digital Download', price: p.digitalPrice }) : '',
   ].join('');

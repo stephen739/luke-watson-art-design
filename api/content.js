@@ -10,11 +10,12 @@ const { changedKeys } = require('../lib/squareSync');
 // send at all is therefore carried over from the live copy. Sending an empty value on purpose
 // (an empty list, an empty string) still counts as a deliberate change and is respected.
 const LIST_KEYS = ['photos', 'featured'];
+const ARTWORK_KEYS = ['fullImage', 'printShipping'];
 
 async function carryOverMissing(incoming) {
   if (!incoming || typeof incoming !== 'object') return incoming;
   const lacksList = LIST_KEYS.some((k) => incoming[k] === undefined);
-  const lacksFullImage = Array.isArray(incoming.artworks) && incoming.artworks.some((a) => a && typeof a === 'object' && a.fullImage === undefined);
+  const lacksFullImage = Array.isArray(incoming.artworks) && incoming.artworks.some((a) => a && typeof a === 'object' && ARTWORK_KEYS.some((k) => a[k] === undefined));
   const lacksArtDigital = incoming.text && typeof incoming.text === 'object' && incoming.text.art_digital === undefined;
   if (!lacksList && !lacksFullImage && !lacksArtDigital) return incoming;
   const live = await readLiveContent();
@@ -24,7 +25,13 @@ async function carryOverMissing(incoming) {
   for (const k of LIST_KEYS) if (merged[k] === undefined) merged[k] = live.content[k] ?? [];
   if (lacksFullImage) {
     const liveById = new Map((live.content.artworks || []).map((a) => [a.id, a]));
-    merged.artworks = incoming.artworks.map((a) => (a && typeof a === 'object' && a.fullImage === undefined && liveById.get(a.id)?.fullImage ? { ...a, fullImage: liveById.get(a.id).fullImage } : a));
+    merged.artworks = incoming.artworks.map((a) => {
+      if (!a || typeof a !== 'object') return a;
+      const live = liveById.get(a.id) || {};
+      const out = { ...a };
+      for (const k of ARTWORK_KEYS) if (out[k] === undefined && live[k] !== undefined) out[k] = live[k];
+      return out;
+    });
   }
   return merged;
 }

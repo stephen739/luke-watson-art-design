@@ -579,7 +579,7 @@
         <div class="field checkout-fulfillment" id="checkout-fulfillment" hidden>
           <label style="margin-bottom:4px;">Fulfillment</label>
           <label class="check"><input type="radio" name="co-fulfillment" value="pickup" checked> Local Pickup — Lubbock, TX <small>(Luke will coordinate details directly)</small></label>
-          <label class="check"><input type="radio" name="co-fulfillment" value="shipping"> Shipping <small>(+$10 flat rate)</small></label>
+          <label class="check"><input type="radio" name="co-fulfillment" value="shipping"> Shipping <small id="co-ship-rate">(+$13–$15)</small></label>
           <div class="checkout-pickup" id="checkout-pickup">
           <div class="field"><label for="co-pickup-phone">Phone number</label><input id="co-pickup-phone" type="tel" autocomplete="tel" placeholder="(806) 555-0123"></div>
           <div class="field">
@@ -1021,13 +1021,23 @@
 
     function isTexasState(v){ v = String(v || '').toLowerCase().replace(/[^a-z]/g, ''); return v === 'tx' || v === 'texas'; }
 
+    // One shipping charge per order: the highest rate among the items being shipped (read from each item's button).
+    function cartShipC(){
+      return cart.reduce(function(max, l){
+        if(l.option !== 'canvas' && l.option !== 'print') return max;
+        var sel = '.add-to-cart[data-artwork="' + l.artworkId + '"][data-option="' + l.option + '"]' + (l.variant ? '[data-variant="' + l.variant + '"]' : '');
+        var btn = document.querySelector(sel);
+        return Math.max(max, Number(btn && btn.dataset.ship) || 1500);
+      }, 0);
+    }
+
     // Mirrors the server: pickup, Texas shipments and digital-only orders are taxed (shipping included).
     // The server recomputes everything; this only decides what to display.
     function computeTotals(){
       var subtotalC = Math.round(cartSubtotal() * 100);
       var hasPhysical = cartHasPhysical();
       var shippingChecked = hasPhysical && document.querySelector('input[name="co-fulfillment"][value="shipping"]').checked;
-      var shippingC = shippingChecked ? 1000 : 0;
+      var shippingC = shippingChecked ? cartShipC() : 0;
       var taxable = !hasPhysical || !shippingChecked || isTexasState(document.getElementById('co-ship-state').value);
       var rate = (window.LW_TAX && window.LW_TAX.ratePercent) || 0;
       var taxC = taxable && rate > 0 ? Math.round((subtotalC + shippingC) * rate / 100) : 0;
@@ -1041,6 +1051,7 @@
       }).join('');
       var tt = computeTotals();
       document.getElementById('checkout-fulfillment').hidden = !tt.hasPhysical;
+      if(tt.hasPhysical) document.getElementById('co-ship-rate').textContent = '(+' + fmtMoney(cartShipC() / 100) + ')';
       document.getElementById('checkout-digital-only').hidden = tt.hasPhysical || !cartHasDigital();
       document.getElementById('checkout-totals').innerHTML =
         '<div class="checkout-line-row"><span>Subtotal</span><span>' + fmtMoney(tt.subtotalC / 100) + '</span></div>' +

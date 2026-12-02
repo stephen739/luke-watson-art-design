@@ -57,7 +57,8 @@
         "images/art/mwe90314-img-2711-2.jpg"
       ],
       "fullImage": "",
-      "sold": true
+      "sold": true,
+      "printShipping": "large"
     },
     {
       "id": "black-bear",
@@ -75,7 +76,8 @@
         "images/art/mvfp87do-img-1301.jpg"
       ],
       "fullImage": "",
-      "sold": true
+      "sold": true,
+      "printShipping": "large"
     },
     {
       "id": "mountain-lion",
@@ -93,7 +95,8 @@
         "images/art/mvzizflr-mountainlion.jpg"
       ],
       "fullImage": "images/mountain-lion-full.jpg",
-      "sold": true
+      "sold": true,
+      "printShipping": "large"
     },
     {
       "id": "bison-skull-iai",
@@ -111,7 +114,8 @@
         "images/art/mvzsy7nl-bisonskull.jpg"
       ],
       "fullImage": "",
-      "sold": false
+      "sold": false,
+      "printShipping": "small"
     },
     {
       "id": "agave",
@@ -129,7 +133,8 @@
         "images/art/mvzstch6-agave.jpg"
       ],
       "fullImage": "",
-      "sold": false
+      "sold": false,
+      "printShipping": "small"
     },
     {
       "id": "ocotillo-oqy",
@@ -147,7 +152,8 @@
         "images/art/mvzsw1v1-ocotillo.jpg"
       ],
       "fullImage": "",
-      "sold": true
+      "sold": true,
+      "printShipping": "small"
     },
     {
       "id": "yucca-r9s",
@@ -165,7 +171,8 @@
         "images/art/mvzsuqyj-yucca.jpg"
       ],
       "fullImage": "",
-      "sold": false
+      "sold": false,
+      "printShipping": "small"
     },
     {
       "id": "full-moon-vkg",
@@ -183,7 +190,8 @@
         "images/art/mvzt07hi-fullmoon.jpg"
       ],
       "fullImage": "",
-      "sold": false
+      "sold": false,
+      "printShipping": "small"
     },
     {
       "id": "blue-skull",
@@ -201,7 +209,8 @@
         "images/blue-skull-2.jpg"
       ],
       "fullImage": "",
-      "sold": false
+      "sold": false,
+      "printShipping": "small"
     },
     {
       "id": "faces",
@@ -219,7 +228,8 @@
         "images/faces-2.jpg"
       ],
       "fullImage": "",
-      "sold": false
+      "sold": false,
+      "printShipping": "small"
     }
   ],
   "photos": [
