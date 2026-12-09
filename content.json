@@ -99,25 +99,6 @@
       "sold": true
     },
     {
-      "id": "full-moon-vkg",
-      "title": "Full Moon",
-      "blurb": "",
-      "meta": "Original — 12\" x 12\" canvas · acrylic",
-      "canvasPrice": "$125",
-      "printPrice": "$20",
-      "digitalPrice": "$15",
-      "digitalFile": "",
-      "digitalFileName": "",
-      "category": "Cosmos",
-      "images": [
-        "images/art/mvzt02i0-fullmoon-web.jpg",
-        "images/art/mvzt07hi-fullmoon.jpg"
-      ],
-      "fullImage": "",
-      "printShipping": "small",
-      "sold": false
-    },
-    {
       "id": "bison-skull-iai",
       "title": "Bison Skull",
       "blurb": "",
@@ -188,6 +169,25 @@
       "images": [
         "images/art/mvzsupb3-yucca-web.jpg",
         "images/art/mvzsuqyj-yucca.jpg"
+      ],
+      "fullImage": "",
+      "printShipping": "small",
+      "sold": false
+    },
+    {
+      "id": "full-moon-vkg",
+      "title": "Full Moon",
+      "blurb": "",
+      "meta": "Original — 12\" x 12\" canvas · acrylic",
+      "canvasPrice": "$125",
+      "printPrice": "$20",
+      "digitalPrice": "$15",
+      "digitalFile": "",
+      "digitalFileName": "",
+      "category": "Cosmos",
+      "images": [
+        "images/art/mvzt02i0-fullmoon-web.jpg",
+        "images/art/mvzt07hi-fullmoon.jpg"
       ],
       "fullImage": "",
       "printShipping": "small",
