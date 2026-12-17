@@ -118,25 +118,6 @@
       "sold": false
     },
     {
-      "id": "bison-skull-iai",
-      "title": "Bison Skull",
-      "blurb": "",
-      "meta": "Original — 12\" x 12\" canvas · acrylic & spray paint",
-      "canvasPrice": "$100",
-      "printPrice": "$20",
-      "digitalPrice": "$15",
-      "digitalFile": "",
-      "digitalFileName": "",
-      "category": "Wildlife",
-      "images": [
-        "images/art/mvzsy1w0-bisonskull-web.jpg",
-        "images/art/mvzsy7nl-bisonskull.jpg"
-      ],
-      "fullImage": "",
-      "printShipping": "small",
-      "sold": false
-    },
-    {
       "id": "agave",
       "title": "Agave",
       "blurb": "",
